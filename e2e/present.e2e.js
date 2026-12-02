@@ -1,13 +1,16 @@
 // End-to-end: the app presentation (Menu › Training › App presentation) · run with: npm run e2e
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const path = require("node:path");
 const { setup, signedIn, text } = require("./helpers");
+// A screenshot like the presenter's own (drawn by us): picked in the file chooser during the presentation
+const SHOT = path.join(__dirname, "fixtures", "run-screenshot.png");
 
 let app;
 test.before(async () => { app = await setup(); });
 test.after(async () => { await app.close(); });
 
-// What the text recognition reads from app/present/run-screenshot.png (checked with tesseract.js 5.1.1)
+// What the text recognition reads from fixtures/run-screenshot.png (checked with tesseract.js 5.1.1)
 const OCR_TEXT = "9:41 (—)\n<\n\nMorning Run\nYesterday at 07:42 - Carcavelos\n\nDistance Time\n\n7.42 km 38:15\n\nAvg Pace Elevation\n\n5:09 /km 48 m\n\nCalories Avg Heart Rate\n\n512 kcal 152 bpm\n";
 
 // Plays the presentation like a presenter: Next on info steps, a tap on the highlighted part otherwise
@@ -35,6 +38,7 @@ test("the presentation: sign-up with training wishes only, a plan, four features
   await page.setViewportSize({ width: 390, height: 844 });
   await signedIn(page);
   await page.evaluate(t => { window.Tesseract = { createWorker: async () => ({ recognize: async () => ({ data: { text: t } }) }) }; }, OCR_TEXT);
+  page.on("filechooser", fc => fc.setFiles(SHOT));   // the presenter picks their screenshot
   await page.evaluate(() => { const t = Date.now() - 5 * 864e5; S.history.push({ id: "mine", type: "yoga", start: t, end: t + 1200e3, yoga: { min: 20 } }); save(); });
   const before = await page.evaluate(() => JSON.stringify({ h: S.history, b: S.badges || {}, p: S.settings.plan || null, pr: S.settings.profile }));
 
@@ -69,7 +73,7 @@ test("the presentation: sign-up with training wishes only, a plan, four features
   assert.deepEqual(await page.done(), []);
 });
 
-test("without internet the screenshot step still works: the values on the picture are filled in", async () => {
+test("without internet the screenshot step still works: the fields are there to type in", async () => {
   const page = await app.open();
   await signedIn(page);
   await page.evaluate(() => { window.Tesseract = { createWorker: async () => { throw new Error("offline"); } }; });
@@ -81,13 +85,32 @@ test("without internet the screenshot step still works: the values on the pictur
   await page.waitForSelector("#guide .tg-card");   // the first step is up, then jump to the run
   await page.evaluate(() => { while (TOUR.steps[TOUR.i + 1] && !/Just went for a run/.test(TOUR.steps[TOUR.i + 1].t || "")) TOUR.i++; guideNext(); });
   await page.waitForSelector('#guide .tg-card h3:has-text("Just went for a run?")');
-  assert.equal(await text(page, "#guide .tg-next"), "Upload screenshot");
-  await page.click("#guide .tg-next");
+  assert.equal(await text(page, "#guide .tg-next"), "Choose screenshot");
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.click("#guide .tg-next")]);
+  await chooser.setFiles(SHOT);
   await page.waitForSelector('.sheet [data-act="shotuse"]', { timeout: 15000 });
-  assert.equal(await page.inputValue("#sh-km"), "7.42");
-  assert.equal(await page.inputValue("#sh-time"), "38:15");
+  assert.equal(await page.inputValue("#sh-km"), "");
   assert.match(await text(page, ".toast"), /No internet/);
+  await page.waitForSelector('#guide .tg-card h3:has-text("Read live on the phone")');   // the presentation goes on
   await page.evaluate(() => guideEnd());
   assert.equal(await page.evaluate(() => S.history.length), 0, "nothing stays");
+  assert.deepEqual(await page.done(), []);
+});
+
+test("the file chooser closed without a screenshot: back to the upload step", async () => {
+  const page = await app.open();
+  await signedIn(page);
+  await page.evaluate(() => { startPresentation(); });
+  await page.click('[data-pr="signup"]');
+  await page.click('[data-pr="plan"]');
+  await page.click('[data-pr="go"]');
+  await page.waitForSelector("#guide .tg-card");
+  await page.evaluate(() => { while (TOUR.steps[TOUR.i + 1] && !TOUR.steps[TOUR.i + 1].pick) TOUR.i++; guideNext(); });
+  await page.waitForSelector('#guide .tg-card h3:has-text("Just went for a run?")');
+  await Promise.all([page.waitForEvent("filechooser"), page.click("#guide .tg-next")]);
+  await page.evaluate(() => document.getElementById("runshot").dispatchEvent(new Event("cancel")));
+  await page.waitForSelector('#guide .tg-card h3:has-text("Just went for a run?")');
+  assert.equal(await text(page, "#guide .tg-next"), "Choose screenshot");
+  await page.evaluate(() => guideEnd());
   assert.deepEqual(await page.done(), []);
 });
