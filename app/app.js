@@ -461,7 +461,8 @@ function renderMe(){
     row2('data-act="badgesopen"', "Badges", "What you've earned so far", `${got} / ${visibleBadges().length}`) +
     row2('data-act="library"', "Exercise library", "With drawings and tips", `${NFEx.LIBRARY.filter(e => !e.hidden).length + customList().length}`) +
     row2('data-act="workouts"', "My workouts", "Your own templates", "") +
-    row2('data-act="tourstart"', "Guided tour", "5 minutes through the app", ""));
+    row2('data-act="tourstart"', "Guided tour", "5 minutes through the app", "") +
+    row2('data-act="present"', "App presentation", "A 5-minute demo with example data", ""));
   h += grp2("me-data", "Your data", "stays on this phone",
     row2(sp("data"), "Back up and restore", "Save a copy or move phones", bk, !S.settings.backupAt) +
     row2('data-act="impsheet"', "Import runs", "From Garmin, Strava or your watch", ""));
@@ -5269,6 +5270,7 @@ document.addEventListener("click", async ev => {
     case "calf": CAL.f = ["s","r","y"].includes(b.dataset.f) ? b.dataset.f : "all"; CAL.n = 8; renderCal(); break;
     case "calmore": CAL.n += 8; renderCal(); break;
     case "tourstart": closeSheet(); if(typeof startGuide==="function") startGuide(); break;
+    case "present": closeSheet(); if(typeof startPresentation==="function") startPresentation(); break;
     case "badgesopen": closeSheet(); screen = "badges"; render(); window.scrollTo(0,0); break;
     case "pcards": pcardsSheet(["s","r","y"].includes(b.dataset.k) ? b.dataset.k : "s"); break;
     case "pcardtog": { const k = b.dataset.k, r = NFProg.toggleCard(NFProg.cardsFor(S.settings.pcards, k), b.dataset.id, k);

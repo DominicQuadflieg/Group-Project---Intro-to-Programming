@@ -219,7 +219,7 @@ function guideShow(tries){
   if(st.free){ lay.innerHTML = `<button class="tg-pill" data-tg="next">${esc(st.free)} · <span>Continue tour ›</span></button>`; return; }
   const el = st.el && st.el();
   if(!el || !el.getClientRects().length){
-    if(tries < 8){ lay.innerHTML = `<div class="tg-block"></div>`; setTimeout(() => guideShow(tries+1), 150); return; }
+    if(tries < (st.wait ? Math.ceil(st.wait/150) : 8)){ lay.innerHTML = `<div class="tg-block"></div>`; setTimeout(() => guideShow(tries+1), 150); return; }   // wait: a step that needs longer (text recognition)
     return guideNext();
   }
   if(!st.noscroll && !el.closest(".sheet") && el.id!=="app") el.scrollIntoView({block:st.block || "center"});
@@ -240,7 +240,7 @@ function guideShow(tries){
     <div class="tg-card ${st.compact ? "compact" : ""}" style="${pos}" role="dialog" aria-live="polite">
       <p class="tg-eb"><span>${esc(st.ch)}</span><span>${st.n} / ${st.of}</span></p><h3>${esc(st.t)}</h3><p>${esc(st.b)}</p>
       <div class="tg-dots">${Array.from({length:st.of}, (_,i) => `<i class="${i<st.n?"on":""}"></i>`).join("")}</div>
-      <div class="tg-btns"><button class="tg-skip" data-tg="end">Skip tour</button>${st.tap ? `<span class="tg-hint">● Tap the highlighted part</span>` : `<button class="tg-next" data-tg="next">${esc(st.last || "Next")}</button>`}</div></div>`;
+      <div class="tg-btns"><button class="tg-skip" data-tg="end">${esc(TOUR.skip || "Skip tour")}</button>${st.tap ? `<span class="tg-hint">● Tap the highlighted part</span>` : `<button class="tg-next" data-tg="next">${esc(st.last || "Next")}</button>`}</div></div>`;
   guideFit(st, el);
 }
 /* The card must never cover what it talks about (small phones, landscape): try the other side of
@@ -299,6 +299,7 @@ document.addEventListener("click", ev => {
   if(st && st.free && ev.target.closest('[data-act="libadd"],[data-act="closesheet"],[data-act="scrim"]') && !ev.target.closest("#guide")){ ev.preventDefault(); ev.stopPropagation(); }
 }, true);
 function guideFinish(){
+  if(TOUR.finish) return TOUR.finish();   // the app presentation (present.js) has its own last page
   const name = firstName(), lay = guideLayer();
   TOUR.i = TOUR.steps.length;
   lay.innerHTML = `<div class="tg-full end" role="dialog" aria-modal="true"><p class="tg-eb">Tour done</p><h2>${name ? `Let's go, ${esc(name)}.` : "Let's go."}</h2>
