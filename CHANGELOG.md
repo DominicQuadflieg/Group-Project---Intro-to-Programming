@@ -3,6 +3,12 @@
 Alle Versionen der App, die neueste oben. Alle Abschnitte mit *v2.15* gehören zur Version 2.15.0 (21.–22. Nov 2026).
 
 
+
+## Unreleased – The presentation uses your own screenshot
+
+- *Run from a screenshot* in the app presentation now opens the file picker: the presenter uploads a screenshot of their own run, and the text recognition reads it live. Closing the picker without a file goes back to that step; without internet the fields stay empty to type in, with a note
+- The example screenshot moved to the tests (`e2e/fixtures/run-screenshot.png`), where the browser test picks it like a presenter would
+
 ## Unreleased – App presentation for the 5-minute pitch
 
 *Menu › Training › App presentation*, right below the guided tour: a walk-through made for presenting NOVAFit (`app/present.js`).

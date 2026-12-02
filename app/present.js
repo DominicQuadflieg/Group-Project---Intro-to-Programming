@@ -1,15 +1,12 @@
 /* NOVAFit · App presentation (Menu › Training › App presentation)
    A 5-minute walk-through for presenting the app: a short sign-up with training wishes only
    (no name, age or body data), the plan NOVAFit makes from them, then four features live on the
-   real screens: the smart gym log, a run read from a screenshot, yoga for study days and Progress.
+   real screens: the smart gym log, a run read from a screenshot the presenter uploads, yoga for study days and Progress.
    It runs on the guided tour (guide.js): same overlay, same sandbox. Everything is saved before it
    starts and put back at the end, so the presentation never changes the user's own data.
    Uses app.js and guide.js globals. */
 "use strict";
 
-const PR_SHOT = "present/run-screenshot.png";
-// What the example screenshot shows; used only if the text recognition can't load (no internet)
-const PR_SHOT_VALUES = {km:7.42, min:38.25};
 const PR_GOALS = {s:["muscle", "pullup", "squat50"], r:["run10k", "run5k", "half"], y:["exam", "back", "sleep"]};
 const PR_KIND = {s:["🏋️", "Gym"], r:["🏃", "Running"], y:["🧘", "Yoga"]};
 let PR = null;   // the answers of the short sign-up
@@ -139,25 +136,44 @@ function prTypo(on){
 const prAllDone = () => { if(S.active && S.active.sets){ Object.values(S.active.sets).forEach(a => a.forEach(s => { s.ok = true; if(!s.r) s.r = "10"; })); save(); renderSession(); } };
 function prStartRun(){ prHome(); startSession("lauf", "out"); window.scrollTo(0,0); }
 
-/* The example screenshot goes through the same text recognition as an uploaded one (run.js parseShot).
-   Without internet the recognition can't load: then the values on the picture are filled in, and the presenter sees why. */
-async function presentShot(){
+/* The presenter uploads a screenshot of their own run: it goes through the same text recognition
+   as in the app (run.js parseShot). Picker closed without a file: back to the upload step.
+   No internet for the text recognition: the fields stay empty to type in, and a note says why. */
+function prPick(){
+  const inp = $q("#runshot"); if(!inp) return;
+  const picked = ev => {
+    ev.stopPropagation(); inp.removeEventListener("cancel", cancel);   // not the app's own handler: the presentation reads it
+    const f = ev.target.files && ev.target.files[0]; ev.target.value = "";
+    if(f) presentShot(f); else prBackToUpload();
+  };
+  const cancel = () => { inp.removeEventListener("change", picked, true); prBackToUpload(); };
+  inp.addEventListener("change", picked, {capture:true, once:true});
+  inp.addEventListener("cancel", cancel, {once:true});
+  inp.click();
+}
+function prBackToUpload(){
+  if(!TOUR || !TOUR.steps) return;
+  closeSheet();
+  TOUR.i = TOUR.steps.findIndex(s => s.pick) - 1; TOUR.busy = false;
+  guideNext();
+}
+async function presentShot(file){
   if(!S.active || !S.active.run) return;
+  if(file.type && !/^image\//.test(file.type)){ toast("Please choose a screenshot (PNG or JPG)."); return prBackToUpload(); }
   sheet(`<div class="ocrwait"><div class="spin"></div><h3>Reading screenshot …</h3><p class="muted small" id="ocrp" style="margin:0">${OCRW ? "Just a moment." : "Loading the text recognition …"}</p><p class="muted small" style="margin:0">The image stays on this phone.</p></div>`);
-  let file = null, r = null;
   const late = ms => new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms));
-  try{ const res = await fetch(PR_SHOT); file = new File([await res.blob()], "run-screenshot.png", {type:"image/png"}); }catch(e){}
-  if(file) try{
+  let c = null, r = null, live = false;
+  try{ c = await shotCanvas(file); }
+  catch(e){ toast("This image can't be opened. Take a normal screenshot (PNG or JPG)."); return prBackToUpload(); }
+  try{
     const w = await Promise.race([ocrWorker(), late(30000)]);
-    const c = await shotCanvas(file);
     r = NFRun.parseShot((await Promise.race([w.recognize(c), late(30000)])).data.text);
+    live = true;
   }catch(e){ r = null; }
   if(!TOUR || !S.active || !S.active.run) return;
-  const live = !!(r && r.km>0 && r.min>0);
-  if(!live){ const y = new Date(); y.setDate(y.getDate()-1); y.setHours(7, 42, 0, 0); r = Object.assign({at:y.getTime()}, PR_SHOT_VALUES); }
-  shotDrop(); SHOT = {url:file ? URL.createObjectURL(file) : PR_SHOT, r};
-  shotConfirm({km:fmt(r.km, 2), time:hms(r.min), date:r.at ? localDT(r.at) : ""}, {});
-  if(!live) toast("No internet for the text recognition: the values on the picture were filled in.");
+  shotDrop(); SHOT = {url:URL.createObjectURL(file), r};
+  shotConfirm(r ? {km:r.km>0 ? fmt(r.km, 2) : "", time:r.min>0 ? hms(r.min) : "", date:r.at ? localDT(r.at) : ""} : {km:"", time:"", date:""}, {});
+  if(!live) toast("No internet for the text recognition: type the values from the screenshot.");
 }
 
 function presentSteps(){
@@ -180,9 +196,9 @@ function presentSteps(){
     {ch:"Smart gym log", t:"Records and muscles", b:"After every workout: new records, the muscles you trained and the badges you earned.", el:() => $q("#app"), nospot:true, noscroll:true, before:() => window.scrollTo(0,0)}
   );
   L.push(
-    {ch:"Run from a screenshot", t:"Just went for a run?", b:"No typing: upload the screenshot from your running app or watch. Here is one from a run yesterday.", el:() => $q(".shotcta"),
-      before:prStartRun, last:"Upload screenshot", after:() => { presentShot(); }},
-    {ch:"Run from a screenshot", t:"Read live on the phone", b:"Text recognition runs right in the browser: distance, time and date come straight from the picture, which never leaves the phone.", el:() => $q(".sheet .shotok"), wait:60000, noscroll:true, maxh:320},
+    {ch:"Run from a screenshot", t:"Just went for a run?", b:"No typing: upload the screenshot from your running app or watch.", el:() => $q(".shotcta"), pick:true,
+      before:prStartRun, last:"Choose screenshot", after:prPick},
+    {ch:"Run from a screenshot", t:"Read live on the phone", b:"Text recognition runs right in the browser: distance, time and date come straight from the picture, which never leaves the phone.", el:() => $q(".sheet .shotok"), wait:180000, noscroll:true, maxh:320},
     {ch:"Run from a screenshot", t:"Looks right?", b:"Tap Use these values.", el:() => $q(".sheet [data-act=shotuse]"), tap:true, noscroll:true},
     {ch:"Run from a screenshot", t:"Pace worked out", b:"Distance, time and date are in, the pace is calculated. Tap Save run.", el:() => $q("[data-act=finish]"), tap:true, noscroll:true},
     {ch:"Run from a screenshot", t:"Run saved", b:"It counts for the plan, the records and the race prediction, just like a run from Strava or a GPX file.", el:() => $q("#app"), nospot:true, noscroll:true, before:() => window.scrollTo(0,0)}
