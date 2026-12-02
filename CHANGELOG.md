@@ -2,6 +2,18 @@
 
 Alle Versionen der App, die neueste oben. Alle Abschnitte mit *v2.15* gehören zur Version 2.15.0 (21.–22. Nov 2026).
 
+
+## Unreleased – App presentation for the 5-minute pitch
+
+*Menu › Training › App presentation*, right below the guided tour: a walk-through made for presenting NOVAFit (`app/present.js`).
+
+- **Sign-up with training wishes only**: sports, one goal per sport, sessions per week, level and time per session (no name, age or body data). The real plan generator (`plan.js`) makes the week from it
+- **Four features on the real screens**: the gym log (last time filled in, more weight suggested, a typo like 800 kg caught), a **run read from a screenshot** (`app/present/run-screenshot.png` goes through the same text recognition as an uploaded one), the 5-minute study breaks and Progress with this week as a story
+- **Your data stays untouched**: it runs in the guided tour's sandbox with example training; everything is put back at the end, also if the app is closed in between
+- Without internet the text recognition can't load: then the values on the picture are filled in and a note says why
+- The example screenshot is drawn by us (no app's branding); the guided tour engine got three small options for it (a step can wait longer, its own skip label and last page)
+- Tests: `e2e/present.e2e.js` (the whole presentation with data put back, and the offline case)
+
 ## Unreleased – The guided tour can't get stuck any more
 
 - Scrolling during a “Tap …” step left the red ring where the button had been; tapping the button itself did nothing, so the tour seemed stuck. The ring now follows the button when the page or a sheet scrolls or the phone turns, and a tap on the button counts wherever it is
