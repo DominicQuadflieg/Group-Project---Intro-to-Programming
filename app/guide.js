@@ -233,14 +233,14 @@ function guideShow(tries){
   const mid = r.top + h/2, onTop = st.nospot ? false : mid > window.innerHeight*0.5;
   const pos = st.compact ? "bottom:14px" : onTop ? "top:12px" : `bottom:${low ? 74 : 14}px`;
   TOUR.target = st.tap ? el : null; TOUR.el = el; TOUR.low = low; TOUR.rect = {l:r.left-pad, t:r.top-pad, w:r.width+2*pad, h:h+2*pad};
-  lay.innerHTML = `<div class="tg-block" data-tg="${st.tap ? "tap" : ""}"></div>
+  lay.innerHTML = `${st.through ? "" : `<div class="tg-block" data-tg="${st.tap ? "tap" : ""}"></div>`}
     <div class="tg-spot ${st.nospot ? "soft" : ""}" style="${st.nospot ? "left:0;top:0;width:0;height:0" : box}"></div>
     ${st.tap ? `<div class="tg-ring" style="${box}"></div><span class="tg-tap" style="${tapPos(r, h)}">Tap</span>` : ""}
     ${exTag}
     <div class="tg-card ${st.compact ? "compact" : ""}" style="${pos}" role="dialog" aria-live="polite">
       <p class="tg-eb"><span>${esc(st.ch)}</span><span>${st.n} / ${st.of}</span></p><h3>${esc(st.t)}</h3><p>${esc(st.b)}</p>
       <div class="tg-dots">${Array.from({length:st.of}, (_,i) => `<i class="${i<st.n?"on":""}"></i>`).join("")}</div>
-      <div class="tg-btns"><button class="tg-skip" data-tg="end">${esc(TOUR.skip || "Skip tour")}</button>${st.tap ? `<span class="tg-hint">● Tap the highlighted part</span>` : `<button class="tg-next" data-tg="next">${esc(st.last || "Next")}</button>`}</div></div>`;
+      <div class="tg-btns"><button class="tg-skip" data-tg="end">${esc(TOUR.skip || "Skip tour")}</button>${st.tap ? `<span class="tg-hint">● ${esc(st.hint || "Tap the highlighted part")}</span>` : `<button class="tg-next" data-tg="next">${esc(st.last || "Next")}</button>`}</div></div>`;
   guideFit(st, el);
 }
 /* The card must never cover what it talks about (small phones, landscape): try the other side of

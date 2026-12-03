@@ -43,7 +43,7 @@ Group project for *Introduction to Programming* at Nova SBE, 2026/27.
 - Account (name, Nova email, password) and a questionnaire: body data, days per week, mix of gym, running and yoga, goals, level, strength split. Later changes to the plan start at the training days; sex, age, weight and height stay under *Settings › Profile and body*
 - Three suggested week plans; the chosen one sets the weekly goal
 - A guided tour right after sign-up that walks through every page (you tap, it explains; optional example data that is removed afterwards). Restart it under *Menu › Guided tour*.
-- An *App presentation* for pitching NOVAFit in 5 minutes (*Menu › Training › App presentation*): a short sign-up with training wishes only, the plan, then the gym log, a run read live from a screenshot you upload yourself, study breaks and the week as a story, all with example data that is removed afterwards.
+- An *App presentation* for pitching NOVAFit in 5 minutes (*Menu › Training › App presentation*): a planned week, then the gym log, a run read live from a screenshot you upload yourself, study breaks and the week as a story, all with example data that is removed afterwards.
 
 **Today**
 - The next session from the plan, one tap to start
