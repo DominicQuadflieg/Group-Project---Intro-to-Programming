@@ -1,16 +1,16 @@
 # Changelog
 
-Alle Versionen der App, die neueste oben. Alle Abschnitte mit *v2.15* gehören zur Version 2.15.0 (21.–22. Nov 2026).
+Alle Versionen der App, die neueste oben. Alle Abschnitte mit *v2.16* gehören zur Version 2.16.0 (bis 3. Dez 2026), die mit *v2.15* zur Version 2.15.0 (21.–22. Nov 2026).
 
 
 
 
 
-## Unreleased – Presentation: black text card
+## v2.16 – Presentation: black text card
 
 - The text card of the app presentation is black with white text, so it stands out on the mostly white app pages (chosen from three options: black, Nova red, a bar across the bottom)
 
-## Unreleased – Presentation: straight to the week, nothing darkened, real upload button
+## v2.16 – Presentation: straight to the week, nothing darkened, real upload button
 
 - *Start presentation* goes straight to *Your week, ready*: the sign-up and plan pages are gone. The week is planned by `plan.js` from typical wishes (gym, running and yoga, 4 sessions, intermediate, 45 min)
 - The page is no longer darkened during the presentation: the part a step is about gets a red frame, the text card at the bottom stands out with a stronger shadow, so the whole screen stays readable
@@ -18,12 +18,12 @@ Alle Versionen der App, die neueste oben. Alle Abschnitte mit *v2.15* gehören z
 - The *Records* and *Run saved* steps show the top of the page (*Great job!*)
 - `guide.js`: a step can leave the page tappable (`through`) and name its tap hint (`hint`); the guided tour itself is unchanged
 
-## Unreleased – The presentation uses your own screenshot
+## v2.16 – The presentation uses your own screenshot
 
 - *Run from a screenshot* in the app presentation now opens the file picker: the presenter uploads a screenshot of their own run, and the text recognition reads it live. Closing the picker without a file goes back to that step; without internet the fields stay empty to type in, with a note
 - The example screenshot moved to the tests (`e2e/fixtures/run-screenshot.png`), where the browser test picks it like a presenter would
 
-## Unreleased – App presentation for the 5-minute pitch
+## v2.16 – App presentation for the 5-minute pitch
 
 *Menu › Training › App presentation*, right below the guided tour: a walk-through made for presenting NOVAFit (`app/present.js`).
 
@@ -34,18 +34,18 @@ Alle Versionen der App, die neueste oben. Alle Abschnitte mit *v2.15* gehören z
 - The example screenshot is drawn by us (no app's branding); the guided tour engine got three small options for it (a step can wait longer, its own skip label and last page)
 - Tests: `e2e/present.e2e.js` (the whole presentation with data put back, and the offline case)
 
-## Unreleased – The guided tour can't get stuck any more
+## v2.16 – The guided tour can't get stuck any more
 
 - Scrolling during a “Tap …” step left the red ring where the button had been; tapping the button itself did nothing, so the tour seemed stuck. The ring now follows the button when the page or a sheet scrolls or the phone turns, and a tap on the button counts wherever it is
 - On small phones (iPhone SE) and in landscape the tour card could cover the very part you had to tap (e.g. *This week* under *Your stories*). The card now moves to the other side, the page or sheet scrolls the part free, and as a last resort the card gets smaller
 - A part below the screen (landscape) is scrolled into view
 - Checked with a test user that walks the tour like a person in 14 setups (small/large phone, landscape, tablet, German, with and without example data, only one sport, slow taps, scrolling in between); two new browser tests
 
-## Unreleased – Push notifications removed
+## v2.16 – Push notifications removed
 
 NOVAFit no longer offers push notifications: the setting, the card on Today, OneSignal and its tests are gone. Calendar reminders stay. The service worker keeps its file name and only does the offline cache.
 
-## Unreleased – Push messages are shown
+## v2.16 – Push messages are shown
 
 The Content-Security-Policy now applies to the page only, not to the service worker that shows push messages.
 
