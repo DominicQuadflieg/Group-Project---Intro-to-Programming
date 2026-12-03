@@ -108,3 +108,20 @@ test("upload step: closing the photo picker without a screenshot keeps the step"
   await page.evaluate(() => guideEnd());
   assert.deepEqual(await page.done(), []);
 });
+
+test("on a phone (touch): tapping Upload screenshot opens the photo picker and the screenshot is read", async () => {
+  const { devices } = require("playwright");
+  const phone = devices["iPhone 13"];
+  const page = await app.open({ context: { viewport: phone.viewport, userAgent: phone.userAgent, deviceScaleFactor: phone.deviceScaleFactor, isMobile: true, hasTouch: true } });
+  await signedIn(page);
+  await page.evaluate(t => { window.Tesseract = { createWorker: async () => ({ recognize: async () => ({ data: { text: t } }) }) }; }, OCR_TEXT);
+  await toUpload(page);
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.tap(".shotcta")]);
+  assert.equal(chooser.isMultiple(), false);
+  await chooser.setFiles(SHOT);
+  await page.waitForSelector('.sheet [data-act="shotuse"]', { timeout: 15000 });
+  assert.equal(await page.inputValue("#sh-km"), "7.42");
+  assert.equal(await page.inputValue("#sh-time"), "38:15");
+  await page.evaluate(() => guideEnd());
+  assert.deepEqual(await page.done(), []);
+});

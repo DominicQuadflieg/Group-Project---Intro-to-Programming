@@ -1372,7 +1372,14 @@ button.cday{cursor:pointer;border-color:transparent;color:#fff}
 #guide.pr .tg-spot,#guide.pr .tg-spot.soft{box-shadow:none;outline:3px solid #ED1B34;outline-offset:2px}
 #guide.pr .tg-spot.soft{outline:0}
 #guide.pr .tg-ring{box-shadow:none}
-#guide.pr .tg-card{box-shadow:0 10px 40px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.12);border-top-width:6px}
+/* the text card is black, so it never blends into the (mostly white) app pages */
+#guide.pr .tg-card{background:#111;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.45);border-top-width:6px}
+#guide.pr .tg-card h3,#guide.pr .tg-card p,#guide.pr .tg-card .tg-eb{color:#fff!important}
+#guide.pr .tg-card .tg-eb span{color:rgba(255,255,255,.75)}
+#guide.pr .tg-dots i{background:rgba(255,255,255,.25)}#guide.pr .tg-dots i.on{background:#fff}
+#guide.pr .tg-skip{color:#fff}
+#guide.pr .tg-next{background:#fff;color:#000}
+#guide.pr .tg-hint{color:#ff6b7d}
 .pr-note{font-size:13px!important;opacity:.85}
 /* Today: several messages in the big card take turns */
 .heroset>section.hero:not(.on){display:none}

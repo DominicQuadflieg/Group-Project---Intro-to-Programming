@@ -1,6 +1,6 @@
 // Offline cache for NOVAFit. The file keeps its old name, so apps already on a home screen keep their service worker.
 
-const CACHE = "novafit-v68";
+const CACHE = "novafit-v69";
 // Text recognition for run screenshots (a few MB, fixed version): own cache, so app updates don't download it again
 const OCR_CACHE = "novafit-ocr-v1";
 const FILES = ["./", "./index.html", "./exercises.js", "./plan.js", "./app.js", "./run.js", "./muscles.js", "./yoga.js", "./progress.js", "./tour.js", "./i18n.js", "./i18n-data.js", "./guide.js", "./present.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./OneSignalSDKWorker.js", "./img/campus-1.svg", "./img/campus-2.svg", "./img/gym.svg", "./img/run.svg", "./img/yoga.svg"];

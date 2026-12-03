@@ -5,6 +5,11 @@ Alle Versionen der App, die neueste oben. Alle Abschnitte mit *v2.15* gehören z
 
 
 
+
+## Unreleased – Presentation: black text card
+
+- The text card of the app presentation is black with white text, so it stands out on the mostly white app pages (chosen from three options: black, Nova red, a bar across the bottom)
+
 ## Unreleased – Presentation: straight to the week, nothing darkened, real upload button
 
 - *Start presentation* goes straight to *Your week, ready*: the sign-up and plan pages are gone. The week is planned by `plan.js` from typical wishes (gym, running and yoga, 4 sessions, intermediate, 45 min)
