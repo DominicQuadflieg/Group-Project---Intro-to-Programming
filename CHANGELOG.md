@@ -4,6 +4,15 @@ Alle Versionen der App, die neueste oben. Alle Abschnitte mit *v2.15* gehören z
 
 
 
+
+## Unreleased – Presentation: straight to the week, nothing darkened, real upload button
+
+- *Start presentation* goes straight to *Your week, ready*: the sign-up and plan pages are gone. The week is planned by `plan.js` from typical wishes (gym, running and yoga, 4 sessions, intermediate, 45 min)
+- The page is no longer darkened during the presentation: the part a step is about gets a red frame, the text card at the bottom stands out with a stronger shadow, so the whole screen stays readable
+- The run step no longer opens a picker by itself: the presenter taps the app's own *Upload screenshot* button, which opens the phone's photo picker (iPhone and Android) or the file dialog (laptop). Closing the picker keeps the step
+- The *Records* and *Run saved* steps show the top of the page (*Great job!*)
+- `guide.js`: a step can leave the page tappable (`through`) and name its tap hint (`hint`); the guided tour itself is unchanged
+
 ## Unreleased – The presentation uses your own screenshot
 
 - *Run from a screenshot* in the app presentation now opens the file picker: the presenter uploads a screenshot of their own run, and the text recognition reads it live. Closing the picker without a file goes back to that step; without internet the fields stay empty to type in, with a note
